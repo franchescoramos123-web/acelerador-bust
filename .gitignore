@@ -1,0 +1,20 @@
+# .NET / Visual Studio
+bin/
+obj/
+publish/
+release/
+out/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage*/
+
+# Archivos locales / temporales
+*.tmp
+*.log
+*.lnk
+juegos.json
+Nuevo Documento de texto.txt

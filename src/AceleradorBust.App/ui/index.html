@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acelerador Bust</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img
+            src="assets/portada.jpg"
+            alt=""
+            class="brand-cover-img"
+            onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+          />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
+        </span>
+        <div>
+          <h1>Acelerador Bust</h1>
+          <p class="subtitle">Prioridad de juego y energía en Windows sin distracciones</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div class="plan-pill" id="system-plan-pill" title="Plan de energía activo actualmente en Windows">
+          <span class="dot" id="system-plan-dot" aria-hidden="true"></span>
+          <span id="system-plan-label">Leyendo plan de energía…</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-refresh-plans" title="Volver a consultar planes de energía de Windows">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>Actualizar</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite" hidden>
+      <span id="feedback-text"></span>
+      <button type="button" class="banner-close" id="btn-close-feedback" aria-label="Cerrar aviso">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Vista 1: Biblioteca y selección de juego -->
+    <main class="workspace" id="library-view">
+      <aside class="sidebar">
+        <div class="panel-header">
+          <h2>Mis juegos</h2>
+          <span class="count-badge" id="games-count">0</span>
+        </div>
+
+        <ul class="game-list" id="game-list" aria-label="Lista de juegos guardados"></ul>
+
+        <div class="empty-list" id="empty-list" hidden>
+          <p class="empty-title">Aún no agregas ningún juego</p>
+          <p class="empty-copy">Selecciona un archivo <code>.exe</code> abajo para guardarlo y activar el Modo Boost en un clic.</p>
+        </div>
+
+        <form class="add-game-form" id="add-game-form" novalidate>
+          <h3>Agregar juego</h3>
+          <div class="field">
+            <label for="input-exe-path">Ejecutable (.exe)</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="input-exe-path"
+                placeholder="C:\Juegos\MiJuego\juego.exe"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="btn btn-secondary" id="btn-browse">Examinar</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="input-game-name">Nombre (opcional)</label>
+            <input
+              type="text"
+              id="input-game-name"
+              placeholder="Ej. Valorant, Elden Ring…"
+              autocomplete="off"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="btn-add-game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Guardar juego</span>
+          </button>
+        </form>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="stage-empty" id="stage-empty">
+          <div class="portada-frame">
+            <img
+              src="assets/portada.jpg"
+              alt="Portada de Acelerador Bust"
+              class="portada-img"
+              onerror="this.closest('.portada-frame').hidden=true; document.getElementById('stage-fallback-icon').hidden=false;"
+            />
+          </div>
+          <div class="stage-icon" id="stage-fallback-icon" aria-hidden="true" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4" />
+              <path d="M6 12h4" />
+              <path d="M8 10v4" />
+              <circle cx="15.5" cy="11" r="0.8" fill="currentColor" />
+              <circle cx="17.5" cy="13" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
+          <h2>Elige un juego para empezar</h2>
+          <p>Selecciona un juego de tu lista o agrega un <code>.exe</code>. Al iniciar el Boost, Acelerador Bust se enfocará solo en esa partida y restaurará tu energía al salir.</p>
+        </div>
+
+        <div class="game-detail" id="game-detail" hidden>
+          <div class="detail-head">
+            <div>
+              <h2 id="detail-name">Nombre del juego</h2>
+              <p class="mono-path" id="detail-path"></p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-danger-text" id="btn-remove-game">
+              Quitar
+            </button>
+          </div>
+
+          <div class="config-grid">
+            <div class="config-block">
+              <label for="select-game-plan">Plan de energía para este juego</label>
+              <select id="select-game-plan"></select>
+              <p class="helper-text" id="plan-recommendation-hint"></p>
+            </div>
+
+            <div class="config-block">
+              <span class="config-label">Prioridad de CPU al iniciar</span>
+              <p class="config-value">Alta (HIGH_PRIORITY_CLASS)</p>
+              <p class="helper-text">Mantiene estabilidad del sistema evitando prioridad Tiempo real.</p>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" class="btn btn-boost" id="btn-start-boost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              <span>Iniciar Boost y concentrarse</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Vista 2: Sesión enfocada en un único juego -->
+    <main class="focus-view" id="focus-view" hidden>
+      <div class="focus-panel">
+        <div class="focus-header">
+          <span class="state-badge" id="focus-badge">Boost activo</span>
+          <h2 id="focus-game-name">Juego activo</h2>
+          <p class="mono-path" id="focus-game-path"></p>
+        </div>
+
+        <dl class="focus-metrics">
+          <div class="metric-row">
+            <dt>PID del proceso</dt>
+            <dd class="tabular" id="focus-pid">—</dd>
+          </div>
+          <div class="metric-row">
+            <dt>Prioridad de CPU</dt>
+            <dd id="focus-priority">—</dd>
+          </div>
+          <div class="metric-row">
+            <dt>Plan de energía aplicado</dt>
+            <dd id="focus-applied-plan">—</dd>
+          </div>
+          <div class="metric-row">
+            <dt>Plan a restaurar al salir</dt>
+            <dd id="focus-original-plan">—</dd>
+          </div>
+        </dl>
+
+        <div class="warnings-box" id="focus-warnings" hidden>
+          <h3>Avisos de sesión</h3>
+          <ul id="focus-warnings-list"></ul>
+        </div>
+
+        <div class="focus-actions">
+          <button type="button" class="btn btn-stop" id="btn-stop-boost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1.5" />
+            </svg>
+            <span>Detener Boost y restaurar</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="btn-back-library" hidden>
+            <span>Volver a mis juegos</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
